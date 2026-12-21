@@ -686,6 +686,16 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
   function getDraft(){return readJson('rssCheckoutDraft') || readJson('rssQuoteDraft') || {};}
   function firstFilled(){for(let i=0;i<arguments.length;i++){const v=arguments[i]; if(v!==undefined&&v!==null&&String(v).trim()!=='') return v;} return '';}
 
+  // Comptes de secours historiques : conservés tant que les comptes par pays
+  // ne sont pas encore enregistrés dans Supabase.
+  const LEGACY_BANK_ACCOUNTS = [
+    {id:'legacy-eur',country_code:'FR',currency:'EUR',beneficiary_name:'Numixtra LLC',beneficiary_address:'30 N Gould St, Sheridan, WY 82801-6317, United States',bank_name:'Revolut Technologies Inc.',bank_address:'107 Greenwich Street, Floor 20, New York, NY 10006, United States',account_number:'218890536639',routing_number:'REVOUS31',bic_swift:'REVOUS31',intermediary_bic:'CHASDEFX',instructions:'Virement international en EUR par SWIFT. Le relevé ne fournit pas d’IBAN SEPA.'},
+    {id:'legacy-de-eur',country_code:'DE',currency:'EUR',beneficiary_name:'Numixtra LLC',beneficiary_address:'30 N Gould St, Sheridan, WY 82801-6317, United States',bank_name:'Revolut Technologies Inc.',bank_address:'107 Greenwich Street, Floor 20, New York, NY 10006, United States',account_number:'218890536639',routing_number:'REVOUS31',bic_swift:'REVOUS31',intermediary_bic:'CHASDEFX',instructions:'Virement international en EUR par SWIFT. Le relevé ne fournit pas d’IBAN SEPA.'},
+    {id:'legacy-es-eur',country_code:'ES',currency:'EUR',beneficiary_name:'Numixtra LLC',beneficiary_address:'30 N Gould St, Sheridan, WY 82801-6317, United States',bank_name:'Revolut Technologies Inc.',bank_address:'107 Greenwich Street, Floor 20, New York, NY 10006, United States',account_number:'218890536639',routing_number:'REVOUS31',bic_swift:'REVOUS31',intermediary_bic:'CHASDEFX',instructions:'Virement international en EUR par SWIFT. Le relevé ne fournit pas d’IBAN SEPA.'},
+    {id:'legacy-gbp',country_code:'GB',currency:'GBP',beneficiary_name:'Numixtra LLC',beneficiary_address:'30 N Gould St, Sheridan, WY 82801-6317, United States',bank_name:'Revolut Ltd',bank_address:'30 South Colonnade, London, E14 5HX, United Kingdom',account_number:'90316399',sort_code:'23-01-63',instructions:'Virement GBP par CHAPS, BACS ou paiement instantané.'},
+    {id:'legacy-usd',country_code:'US',currency:'USD',beneficiary_name:'Numixtra LLC',beneficiary_address:'30 N Gould St, Sheridan, WY 82801-6317, United States',bank_name:'Revolut Technologies Inc.',bank_address:'107 Greenwich Street, Floor 20, New York, NY 10006, United States',account_number:'218890536639',routing_number:'REVOUS31',bic_swift:'REVOUS31',intermediary_bic:'CHASGB2L',instructions:'Virement international USD par SWIFT.'}
+  ];
+
   /*
     Panier de retour après connexion.
     Important : la page ne doit jamais écraser les données venant de la fiche produit
@@ -1450,7 +1460,7 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
     if(!country){if(currencySelect){currencySelect.disabled=true;currencySelect.innerHTML='<option value="">Sélectionnez d’abord votre pays…</option>';}if(prompt){prompt.textContent='Sélectionnez votre pays de facturation pour afficher les devises disponibles.';prompt.classList.remove('hidden');}return;}
     try{const sb=await getSupabase(); if(!sb)throw new Error('Supabase indisponible');
       const {data,error}=await sb.from('bank_accounts').select('id,country_code,currency,beneficiary_name,beneficiary_address,bank_name,bank_address,iban,account_number,routing_number,sort_code,bic_swift,intermediary_bic,instructions').eq('country_code',country).eq('is_active',true).order('currency');
-      if(error)throw error; availableBankAccounts=data||[];
+      if(error)throw error; availableBankAccounts=(data&&data.length)?data:LEGACY_BANK_ACCOUNTS.filter(a=>a.country_code===country);
       currencySelect.innerHTML='<option value="">Choisissez une devise…</option>';
       [...new Set(availableBankAccounts.map(a=>String(a.currency||'').toUpperCase()))].forEach(cur=>{const o=document.createElement('option');o.value=cur;o.textContent=cur;currencySelect.appendChild(o);});
       currencySelect.disabled=!availableBankAccounts.length;
@@ -1520,6 +1530,7 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
     restoreLoginSnapshot();
     // Autoriser le paiement invité : le compte client est créé/rattaché après paiement par le webhook Stripe.
     await requireLogin();
+    await loadBillingCountries();
     bind();
   });
 })();
