@@ -346,6 +346,11 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
 <label class="font-label text-label-caps text-on-surface-variant">Téléphone</label>
 <input autocomplete="tel" class="bg-surface border border-outline-variant rounded px-4 py-3 text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors font-body text-body-md" id="phone" name="phone" placeholder="+33 6 00 00 00 00" required="required" type="tel"/>
 </div>
+<div class="flex flex-col gap-1 md:col-span-2">
+<label for="billing-country" class="font-label text-label-caps text-on-surface-variant">Pays de facturation *</label>
+<select id="billing-country" autocomplete="country-name" class="bg-surface border border-outline-variant rounded px-4 py-3 text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors font-body text-body-md"><option value="">Sélectionnez votre pays…</option></select>
+<p class="text-xs text-on-surface-variant">Utilisé uniquement pour proposer les coordonnées bancaires correspondant à votre pays et à la devise choisie.</p>
+</div>
 </form>
 </section>
 <!-- Step 2: Services -->
@@ -549,70 +554,24 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
 <div class="flex items-start gap-3 mb-4">
 <span class="material-symbols-outlined text-primary">account_balance</span>
 <div>
-<h3 class="font-headline font-bold text-inverse-surface mb-1">Virement bancaire — coordonnées Numixtra LLC</h3>
-<p class="text-sm text-on-surface-variant">Choisissez la devise du virement pour afficher les coordonnées correspondantes. La commande restera en attente jusqu’à vérification de la réception des fonds.</p>
+<h3 class="font-headline font-bold text-inverse-surface mb-1">Virement bancaire</h3>
+<p class="text-sm text-on-surface-variant">Choisissez votre pays de facturation et une devise disponible. Les coordonnées actives correspondantes seront affichées. La commande restera en attente jusqu’à vérification de la réception des fonds.</p>
 </div>
 </div>
 <div class="rounded border border-primary/30 bg-primary/10 text-sm text-on-surface-variant p-4 mb-4">
-<strong class="text-primary">Important — le total de la commande est affiché en EUR.</strong>
-<p class="mt-1">Le relevé Numixtra LLC fournit maintenant des coordonnées internationales SWIFT pour les virements en EUR, ainsi que des coordonnées en GBP et USD. Pour EUR, aucun IBAN SEPA n’est indiqué : il s’agit des coordonnées SWIFT internationales. Pour GBP ou USD, demandez à RentSoundSystem le montant exact à envoyer dans la devise choisie avant le virement. N’effectuez pas de conversion approximative. Des frais peuvent être appliqués par les banques intermédiaires ou émettrices.</p>
+<strong class="text-primary">Important</strong>
+<p class="mt-1">Vérifiez le pays, la devise, le bénéficiaire et la référence avant tout virement. Si aucun compte bancaire n’est disponible pour votre combinaison pays/devise, le virement ne pourra pas être sélectionné.</p>
 </div>
 <div class="flex flex-col gap-1 mb-4">
 <label for="bank-transfer-currency" class="font-label text-label-caps text-on-surface-variant">Devise du virement *</label>
-<select id="bank-transfer-currency" required class="bg-surface border border-outline-variant rounded px-4 py-3 text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors font-body text-body-md">
-<option value="">Choisissez une devise…</option>
-<option value="EUR">EUR — Euro (virement international SWIFT)</option>
-<option value="GBP">GBP — Livre sterling (coordonnées britanniques)</option>
-<option value="USD">USD — Dollar américain (coordonnées internationales)</option>
+<select id="bank-transfer-currency" required disabled class="bg-surface border border-outline-variant rounded px-4 py-3 text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors font-body text-body-md">
+<option value="">Sélectionnez d’abord votre pays de facturation…</option>
 </select>
 </div>
-<div id="bank-transfer-currency-prompt" class="rounded border border-outline-variant bg-surface p-4 text-sm text-on-surface-variant">Sélectionnez EUR, GBP ou USD pour afficher les coordonnées bancaires correspondantes.</div>
-<div id="bank-eur-details" class="hidden rounded border border-outline-variant bg-surface p-4 space-y-3 text-sm">
-<div class="flex items-center justify-between gap-3"><h4 class="font-headline font-bold text-inverse-surface">Coordonnées EUR — virement international SWIFT</h4><span class="text-xs text-primary font-bold">EUR uniquement</span></div>
-<div class="grid gap-2">
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Bénéficiaire</span><strong class="text-inverse-surface text-right">Numixtra LLC</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Adresse du bénéficiaire</span><strong class="text-inverse-surface text-right">30 N Gould St, Sheridan, WY 82801-6317, United States</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Numéro de compte</span><strong id="bank-eur-account" class="text-inverse-surface text-right font-mono">218890536639</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Numéro de routage du virement (indiqué sur le relevé)</span><strong id="bank-eur-routing" class="text-inverse-surface text-right font-mono">REVOUS31</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">SWIFT / BIC</span><strong id="bank-eur-bic" class="text-inverse-surface text-right font-mono">REVOUS31</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">BIC intermédiaire</span><strong id="bank-eur-intermediary" class="text-inverse-surface text-right font-mono">CHASDEFX</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Banque</span><strong class="text-inverse-surface text-right">Revolut Technologies Inc.</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Adresse de la banque</span><strong class="text-inverse-surface text-right">107 Greenwich Street, Floor 20, New York, NY 10006, United States</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Référence à indiquer</span><strong class="text-primary text-right" id="bank-reference-eur">RSS-COMMANDE</strong></div>
-</div>
-<p class="text-xs text-on-surface-variant">Le relevé EUR indique des coordonnées SWIFT internationales et ne fournit pas d’IBAN SEPA. Envoyez les fonds en EUR. Le délai annoncé pour les virements internationaux est de 3 à 5 jours ouvrés ; la banque émettrice peut appliquer des frais.</p>
-</div>
-<div id="bank-gbp-details" class="hidden rounded border border-outline-variant bg-surface p-4 space-y-3 text-sm">
-<div class="flex items-center justify-between gap-3"><h4 class="font-headline font-bold text-inverse-surface">Coordonnées GBP — Royaume-Uni</h4><span class="text-xs text-primary font-bold">GBP uniquement</span></div>
-<div class="grid gap-2">
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Bénéficiaire</span><strong class="text-inverse-surface text-right">Numixtra LLC</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Adresse du bénéficiaire</span><strong class="text-inverse-surface text-right">30 N Gould St, Sheridan, WY 82801-6317, United States</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Numéro de compte</span><strong id="bank-gbp-account" class="text-inverse-surface text-right font-mono">90316399</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Sort code</span><strong id="bank-gbp-sort-code" class="text-inverse-surface text-right font-mono">23-01-63</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Banque</span><strong class="text-inverse-surface text-right">Revolut Ltd</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Adresse de la banque</span><strong class="text-inverse-surface text-right">30 South Colonnade, London, E14 5HX, United Kingdom</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Référence à indiquer</span><strong class="text-primary text-right" id="bank-reference">RSS-COMMANDE</strong></div>
-</div>
-<p class="text-xs text-on-surface-variant">Le relevé indique les virements CHAPS, BACS et paiements instantanés, avec un délai pouvant aller jusqu’à 2 jours ouvrés. Le compte reçoit uniquement des GBP.</p>
-</div>
-<div id="bank-usd-details" class="hidden rounded border border-outline-variant bg-surface p-4 space-y-3 text-sm">
-<div class="flex items-center justify-between gap-3"><h4 class="font-headline font-bold text-inverse-surface">Coordonnées USD — virements internationaux</h4><span class="text-xs text-primary font-bold">USD uniquement</span></div>
-<div class="grid gap-2">
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Bénéficiaire</span><strong class="text-inverse-surface text-right">Numixtra LLC</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Adresse du bénéficiaire</span><strong class="text-inverse-surface text-right">30 N Gould St, Sheridan, WY 82801-6317, United States</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Numéro de compte</span><strong id="bank-usd-account" class="text-inverse-surface text-right font-mono">218890536639</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Numéro de routage du virement (indiqué sur le relevé)</span><strong id="bank-usd-routing" class="text-inverse-surface text-right font-mono">REVOUS31</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">SWIFT / BIC</span><strong id="bank-usd-bic" class="text-inverse-surface text-right font-mono">REVOUS31</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">BIC intermédiaire</span><strong id="bank-usd-intermediary" class="text-inverse-surface text-right font-mono">CHASGB2L</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Banque</span><strong class="text-inverse-surface text-right">Revolut Technologies Inc.</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Adresse de la banque</span><strong class="text-inverse-surface text-right">107 Greenwich Street, Floor 20, New York, NY 10006, United States</strong></div>
-<div class="flex justify-between gap-4"><span class="text-on-surface-variant">Référence à indiquer</span><strong class="text-primary text-right" id="bank-reference-usd">RSS-COMMANDE</strong></div>
-</div>
-<p class="text-xs text-on-surface-variant">Le relevé indique un délai de 3 à 5 jours ouvrés et précise que la banque émettrice peut facturer des frais. Des frais de 10 USD sont annoncés pour les virements Wire bancaires domestiques américains. Pour un virement domestique américain, vérifiez les instructions exactes auprès de la banque avant l’envoi.</p>
-</div>
-<button type="button" class="payment-copy-btn mt-4" id="copy-bank-details">Copier les coordonnées bancaires</button>
+<div id="bank-transfer-currency-prompt" class="rounded border border-outline-variant bg-surface p-4 text-sm text-on-surface-variant">Sélectionnez votre pays de facturation pour afficher les devises disponibles.</div>
+<div id="bank-account-details" class="hidden rounded border border-outline-variant bg-surface p-4 space-y-3 text-sm"></div>
+<button type="button" class="payment-copy-btn mt-4" id="copy-bank-details" disabled>Copier les coordonnées bancaires</button>
 <p id="bank-copy-feedback" class="hidden text-xs text-primary mt-2" aria-live="polite"></p>
-</div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 <div class="flex flex-col gap-1">
 <label for="bank-account-holder" class="font-label text-label-caps text-on-surface-variant">Nom du titulaire du compte émetteur *</label>
@@ -708,6 +667,8 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
   const ORDER_REF_KEY='rssPendingOrderRef';
   const LOGIN_SNAPSHOT_KEY='rssCheckoutLoginSnapshotV2';
   let selectedPayment='bank_transfer';
+  let selectedBankAccount=null;
+  let availableBankAccounts=[];
   let loadedListing=null;
 
   function qs(s){return document.querySelector(s)}
@@ -1110,15 +1071,27 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
     if(selectedPayment==='apple_pay')return{phone:qs('#apple-phone')?.value.trim()||'',device:qs('#apple-device')?.value||''};
     if(selectedPayment==='crypto')return{currency:qs('#crypto-currency')?.value||'',network:qs('#crypto-network')?.value||'',transaction:qs('#crypto-tx')?.value.trim()||''};
     if(selectedPayment==='bank_transfer'){
-      const currency=qs('#bank-transfer-currency')?.value||'';
-      const configs={
-        EUR:{accountNumber:'218890536639',sortCode:'',routingNumber:'REVOUS31',iban:'',bic:'REVOUS31',intermediaryBic:'CHASDEFX',bank:'Revolut Technologies Inc.',bankAddress:'107 Greenwich Street, Floor 20, New York, NY 10006, United States',referenceId:'#bank-reference-eur'},
-        GBP:{accountNumber:'90316399',sortCode:'23-01-63',routingNumber:'',iban:'',bic:'',intermediaryBic:'',bank:'Revolut Ltd',bankAddress:'30 South Colonnade, London, E14 5HX, United Kingdom',referenceId:'#bank-reference'},
-        USD:{accountNumber:'218890536639',sortCode:'',routingNumber:'REVOUS31',iban:'',bic:'REVOUS31',intermediaryBic:'CHASGB2L',bank:'Revolut Technologies Inc.',bankAddress:'107 Greenwich Street, Floor 20, New York, NY 10006, United States',referenceId:'#bank-reference-usd'}
+      return{
+        billingCountryCode:qs('#billing-country')?.value||'',
+        bankAccountId:selectedBankAccount?.id||null,
+        holder:qs('#bank-account-holder')?.value.trim()||'',
+        plannedDate:qs('#bank-transfer-date')?.value||'',
+        currency:selectedBankAccount?.currency||qs('#bank-transfer-currency')?.value||'',
+        bankAccount:selectedBankAccount?{
+          beneficiary_name:selectedBankAccount.beneficiary_name,
+          beneficiary_address:selectedBankAccount.beneficiary_address,
+          bank_name:selectedBankAccount.bank_name,
+          bank_address:selectedBankAccount.bank_address,
+          iban:selectedBankAccount.iban,
+          account_number:selectedBankAccount.account_number,
+          routing_number:selectedBankAccount.routing_number,
+          sort_code:selectedBankAccount.sort_code,
+          bic_swift:selectedBankAccount.bic_swift,
+          intermediary_bic:selectedBankAccount.intermediary_bic,
+          instructions:selectedBankAccount.instructions
+        }:null,
+        reference:getOrderRef()
       };
-      const details=configs[currency]||{};
-      const {referenceId, ...bankDetails}=details;
-      return{holder:qs('#bank-account-holder')?.value.trim()||'',plannedDate:qs('#bank-transfer-date')?.value||'',currency,beneficiary:'Numixtra LLC',beneficiaryAddress:'30 N Gould St, Sheridan, WY 82801-6317, United States',...bankDetails,reference:qs(referenceId||'#bank-reference')?.textContent||getOrderRef()};
     }
     return{cardName:qs('#card-name')?.value.trim()||''};
   }
@@ -1278,7 +1251,7 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
     return true;
   }
 
-  function validate(){hideMessage(); clearFieldErrors(); if(!requireRentalDates()) return false; const required=['#first-name','#last-name','#email','#phone','#event-city']; for(const s of required){const el=qs(s); if(el&&!el.value.trim()){el.focus(); showMessage('Veuillez compléter tous les champs obligatoires.'); return false;}} const email=qs('#email')?.value.trim()||''; if(!/^\S+@\S+\.\S+$/.test(email)){qs('#email')?.focus(); showMessage('Email invalide.'); return false;} const phone=(qs('#phone')?.value||'').replace(/\s/g,''); if(phone.length<8){qs('#phone')?.focus(); showMessage('Téléphone invalide.'); return false;} if(selectedPayment==='card'){const product=getProduct(); const totals=calculateTotals(product); const terms=qs('#accept-deposit-terms'); if(Number(totals.deposit||0)>0 && terms && !terms.checked){terms.focus(); showMessage('Vous devez accepter les conditions de caution.'); return false;}} if(selectedPayment==='paypal'&&!/^\S+@\S+\.\S+$/.test(qs('#paypal-email')?.value.trim()||'')){qs('#paypal-email')?.focus(); showMessage('Indiquez un e-mail PayPal valide.'); return false;} if(selectedPayment==='apple_pay'&&(qs('#apple-phone')?.value||'').replace(/\s/g,'').length<8){qs('#apple-phone')?.focus(); showMessage('Indiquez le téléphone associé à Apple Pay.'); return false;} if(selectedPayment==='bank_transfer'&&!['EUR','GBP','USD'].includes(qs('#bank-transfer-currency')?.value||'')){qs('#bank-transfer-currency')?.focus(); showMessage('Choisissez la devise du virement : EUR, GBP ou USD.'); return false;} if(selectedPayment==='bank_transfer'&&!(qs('#bank-account-holder')?.value||'').trim()){qs('#bank-account-holder')?.focus(); showMessage('Indiquez le titulaire du compte émetteur du virement.'); return false;} return true;}
+  function validate(){hideMessage(); clearFieldErrors(); if(!requireRentalDates()) return false; const required=['#first-name','#last-name','#email','#phone','#event-city']; for(const s of required){const el=qs(s); if(el&&!el.value.trim()){el.focus(); showMessage('Veuillez compléter tous les champs obligatoires.'); return false;}} const email=qs('#email')?.value.trim()||''; if(!/^\S+@\S+\.\S+$/.test(email)){qs('#email')?.focus(); showMessage('Email invalide.'); return false;} const phone=(qs('#phone')?.value||'').replace(/\s/g,''); if(phone.length<8){qs('#phone')?.focus(); showMessage('Téléphone invalide.'); return false;} if(selectedPayment==='card'){const product=getProduct(); const totals=calculateTotals(product); const terms=qs('#accept-deposit-terms'); if(Number(totals.deposit||0)>0 && terms && !terms.checked){terms.focus(); showMessage('Vous devez accepter les conditions de caution.'); return false;}} if(selectedPayment==='paypal'&&!/^\S+@\S+\.\S+$/.test(qs('#paypal-email')?.value.trim()||'')){qs('#paypal-email')?.focus(); showMessage('Indiquez un e-mail PayPal valide.'); return false;} if(selectedPayment==='apple_pay'&&(qs('#apple-phone')?.value||'').replace(/\s/g,'').length<8){qs('#apple-phone')?.focus(); showMessage('Indiquez le téléphone associé à Apple Pay.'); return false;} if(selectedPayment==='bank_transfer'&&!(qs('#billing-country')?.value||'')){qs('#billing-country')?.focus(); showMessage('Sélectionnez votre pays de facturation pour afficher les comptes disponibles.'); return false;} if(selectedPayment==='bank_transfer'&&!selectedBankAccount){qs('#bank-transfer-currency')?.focus(); showMessage('Aucun compte bancaire actif ne correspond à ce pays et à cette devise. Choisissez une combinaison disponible.'); return false;} if(selectedPayment==='bank_transfer'&&!(qs('#bank-account-holder')?.value||'').trim()){qs('#bank-account-holder')?.focus(); showMessage('Indiquez le titulaire du compte émetteur du virement.'); return false;} return true;}
 
   async function requireLogin(){
     /*
@@ -1300,7 +1273,7 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
     return true;
   }
 
-  async function saveReservation(order){try{const sb=await getSupabase(); if(!sb)return{saved:false,reason:'no_supabase'}; const {data:{session}}=await sb.auth.getSession(); const stripe=order.stripe || order.payment?.stripe || {}; const payload={equipment_name:order.item.name,renter_name:order.item.ownerName||'RentSoundSystem',start_date:order.rental.startDate,end_date:order.rental.endDate,status:order.status||'pending',total_price:order.amounts.total}; if(session?.user)payload.user_id=session.user.id; const optional={customer_email:order.customer?.email||null,customer_name:[order.customer?.firstName||'',order.customer?.lastName||''].join(' ').trim()||null,customer_phone:order.customer?.phone||null,listing_id:order.item?.id||null,partner_email:order.item?.ownerEmail||null,partner_name:order.item?.ownerName||null,stripe_customer_id:stripe.customer_id||null,rental_payment_intent_id:stripe.rental_payment_intent_id||null,deposit_payment_intent_id:stripe.deposit_payment_intent_id||null,payment_status:stripe.rental_status||stripe.status||null,deposit_status:stripe.deposit_status||null,deposit_amount:order.amounts?.deposit||0}; const tryPayload=Object.assign({},payload,optional); let r=await sb.from('reservations').insert(tryPayload); if(r.error){const msg=String(r.error.message||'').toLowerCase(); if(msg.includes('schema cache')||msg.includes('could not find')||msg.includes('column')){r=await sb.from('reservations').insert(payload);} } if(r.error){console.warn('Reservation Supabase:',r.error); return{saved:false,reason:r.error.message};} return{saved:true};}catch(e){console.warn('Reservation non sauvegardée:',e); return{saved:false,reason:e.message||String(e)}}}
+  async function saveReservation(order){try{const sb=await getSupabase(); if(!sb)return{saved:false,reason:'no_supabase'}; const {data:{session}}=await sb.auth.getSession(); const stripe=order.stripe || order.payment?.stripe || {}; const payload={equipment_name:order.item.name,renter_name:order.item.ownerName||'RentSoundSystem',start_date:order.rental.startDate,end_date:order.rental.endDate,status:order.status||'pending',total_price:order.amounts.total}; if(session?.user)payload.user_id=session.user.id; const optional={customer_email:order.customer?.email||null,customer_name:[order.customer?.firstName||'',order.customer?.lastName||''].join(' ').trim()||null,customer_phone:order.customer?.phone||null,listing_id:order.item?.id||null,partner_email:order.item?.ownerEmail||null,partner_name:order.item?.ownerName||null,stripe_customer_id:stripe.customer_id||null,rental_payment_intent_id:stripe.rental_payment_intent_id||null,deposit_payment_intent_id:stripe.deposit_payment_intent_id||null,payment_status:stripe.rental_status||stripe.status||null,deposit_status:stripe.deposit_status||null,deposit_amount:order.amounts?.deposit||0,billing_country_code:order.customer?.billingCountryCode||null,transfer_currency:order.payment?.method==='bank_transfer'?order.payment?.details?.currency||null:null,bank_account_id:order.payment?.method==='bank_transfer'?order.payment?.details?.bankAccountId||null:null,bank_transfer_details:order.payment?.method==='bank_transfer'?order.payment?.details||null:null}; const tryPayload=Object.assign({},payload,optional); let r=await sb.from('reservations').insert(tryPayload); if(r.error){const msg=String(r.error.message||'').toLowerCase(); if(msg.includes('schema cache')||msg.includes('could not find')||msg.includes('column')){r=await sb.from('reservations').insert(payload);} } if(r.error){console.warn('Reservation Supabase:',r.error); return{saved:false,reason:r.error.message};} return{saved:true};}catch(e){console.warn('Reservation non sauvegardée:',e); return{saved:false,reason:e.message||String(e)}}}
 
   function buildOrder(){
     const t=totals(),ref=getOrderRef(),p=t.product;
@@ -1313,7 +1286,8 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
         lastName:qs('#last-name')?.value.trim(),
         company:qs('#company-name')?.value.trim(),
         email:qs('#email')?.value.trim(),
-        phone:qs('#phone')?.value.trim()
+        phone:qs('#phone')?.value.trim(),
+        billingCountryCode:qs('#billing-country')?.value||''
       },
       rental:{
         startDate:qs('#rental-start')?.value,
@@ -1453,6 +1427,46 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
   }
 
   async function prefillConnectedUser(){try{const sb=await getSupabase(); if(!sb)return; const {data:{session}}=await sb.auth.getSession(); if(!session?.user)return; const user=session.user; if(qs('#email')&&!qs('#email').value)qs('#email').value=user.email||''; const {data:profile}=await sb.from('profiles').select('full_name,company_name,email').eq('id',user.id).maybeSingle(); const full=(profile?.full_name||user.user_metadata?.full_name||'').trim(); const parts=full.split(/\s+/); if(full&&qs('#first-name')&&!qs('#first-name').value)qs('#first-name').value=parts.shift()||full; if(parts.length&&qs('#last-name')&&!qs('#last-name').value)qs('#last-name').value=parts.join(' '); if(profile?.company_name&&qs('#company-name')&&!qs('#company-name').value)qs('#company-name').value=profile.company_name; updateSummary();}catch(e){console.warn('Préremplissage client impossible',e);}}
+  function bankField(label,value){
+    if(value===null||value===undefined||String(value).trim()==='')return '';
+    const row=document.createElement('div'); row.className='flex justify-between gap-4';
+    const l=document.createElement('span'); l.className='text-on-surface-variant'; l.textContent=label;
+    const v=document.createElement('strong'); v.className='text-inverse-surface text-right break-all'; v.textContent=String(value);
+    row.append(l,v); return row;
+  }
+  async function loadBillingCountries(){
+    const select=qs('#billing-country'); if(!select)return;
+    try{const sb=await getSupabase(); if(!sb)throw new Error('Supabase indisponible');
+      const {data,error}=await sb.from('countries').select('code,name,flag_emoji').eq('is_active',true).order('name');
+      if(error)throw error;
+      select.innerHTML='<option value="">Sélectionnez votre pays…</option>';
+      (data||[]).forEach(c=>{const o=document.createElement('option');o.value=String(c.code||'').toUpperCase();o.textContent=(c.flag_emoji?c.flag_emoji+' ':'')+c.name;select.appendChild(o);});
+    }catch(e){console.warn('Pays de facturation indisponibles',e); select.innerHTML='<option value="">Liste des pays indisponible</option>'; }
+  }
+  async function loadBankAccounts(){
+    const country=qs('#billing-country')?.value||''; const currencySelect=qs('#bank-transfer-currency');
+    const prompt=qs('#bank-transfer-currency-prompt'); const details=qs('#bank-account-details'); const copy=qs('#copy-bank-details');
+    selectedBankAccount=null; availableBankAccounts=[]; if(details){details.innerHTML='';details.classList.add('hidden');} if(copy)copy.disabled=true;
+    if(!country){if(currencySelect){currencySelect.disabled=true;currencySelect.innerHTML='<option value="">Sélectionnez d’abord votre pays…</option>';}if(prompt){prompt.textContent='Sélectionnez votre pays de facturation pour afficher les devises disponibles.';prompt.classList.remove('hidden');}return;}
+    try{const sb=await getSupabase(); if(!sb)throw new Error('Supabase indisponible');
+      const {data,error}=await sb.from('bank_accounts').select('id,country_code,currency,beneficiary_name,beneficiary_address,bank_name,bank_address,iban,account_number,routing_number,sort_code,bic_swift,intermediary_bic,instructions').eq('country_code',country).eq('is_active',true).order('currency');
+      if(error)throw error; availableBankAccounts=data||[];
+      currencySelect.innerHTML='<option value="">Choisissez une devise…</option>';
+      [...new Set(availableBankAccounts.map(a=>String(a.currency||'').toUpperCase()))].forEach(cur=>{const o=document.createElement('option');o.value=cur;o.textContent=cur;currencySelect.appendChild(o);});
+      currencySelect.disabled=!availableBankAccounts.length;
+      if(prompt){prompt.textContent=availableBankAccounts.length?'Choisissez une devise pour afficher le compte bancaire correspondant.':'Aucun compte bancaire actif n’est configuré pour ce pays. Utilisez un autre moyen de paiement.';prompt.classList.remove('hidden');}
+    }catch(e){console.error('Chargement des comptes bancaires impossible',e);if(prompt){prompt.textContent='Impossible de charger les coordonnées bancaires. Les autres moyens de paiement restent disponibles.';prompt.classList.remove('hidden');}currencySelect.disabled=true;}
+  }
+  function displaySelectedBankAccount(){
+    const currency=qs('#bank-transfer-currency')?.value||''; selectedBankAccount=availableBankAccounts.find(a=>String(a.currency||'').toUpperCase()===currency)||null;
+    const details=qs('#bank-account-details'),prompt=qs('#bank-transfer-currency-prompt'),copy=qs('#copy-bank-details');
+    if(!details)return; details.innerHTML='';
+    if(!selectedBankAccount){details.classList.add('hidden');if(prompt){prompt.textContent='Aucun compte bancaire actif ne correspond à cette devise.';prompt.classList.remove('hidden');}if(copy)copy.disabled=true;return;}
+    const a=selectedBankAccount; const title=document.createElement('h4');title.className='font-headline font-bold text-inverse-surface';title.textContent='Coordonnées '+a.currency+' — '+(a.bank_name||'Compte bancaire');details.appendChild(title);
+    [['Bénéficiaire',a.beneficiary_name],['Adresse du bénéficiaire',a.beneficiary_address],['Banque',a.bank_name],['Adresse de la banque',a.bank_address],['IBAN',a.iban],['Numéro de compte',a.account_number],['Routing number',a.routing_number],['Sort code',a.sort_code],['BIC / SWIFT',a.bic_swift],['BIC intermédiaire',a.intermediary_bic],['Instructions',a.instructions],['Référence à indiquer',getOrderRef()]].forEach(([l,v])=>{const row=bankField(l,v);if(row)details.appendChild(row);});
+    details.classList.remove('hidden');if(prompt)prompt.classList.add('hidden');if(copy)copy.disabled=false;
+  }
+
   function bind(){
     applyDraft();
     initDates();
@@ -1471,70 +1485,14 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
     });
     qsa('.payment-method').forEach(btn=>btn.addEventListener('click',()=>{selectedPayment=btn.dataset.method; updatePaymentUI();}));
     qs('#confirm-order-btn')?.addEventListener('click',submit);
-    qs('#bank-transfer-currency')?.addEventListener('change',()=>{
-      const currency=qs('#bank-transfer-currency').value;
-      qs('#bank-transfer-currency-prompt')?.classList.toggle('hidden',!!currency);
-      qs('#bank-eur-details')?.classList.toggle('hidden',currency!=='EUR');
-      qs('#bank-gbp-details')?.classList.toggle('hidden',currency!=='GBP');
-      qs('#bank-usd-details')?.classList.toggle('hidden',currency!=='USD');
-      const ref=qs('#bank-reference')?.textContent||getOrderRef();
-      ['#bank-reference-eur','#bank-reference','#bank-reference-usd'].forEach(selector=>{if(qs(selector))qs(selector).textContent=ref;});
-      const feedback=qs('#bank-copy-feedback');
-      if(feedback)feedback.classList.add('hidden');
-    });
+    qs('#billing-country')?.addEventListener('change',loadBankAccounts);
+    qs('#bank-transfer-currency')?.addEventListener('change',displaySelectedBankAccount);
     qs('#copy-bank-details')?.addEventListener('click',async()=>{
-      const currency=qs('#bank-transfer-currency')?.value||'';
-      if(!currency){showMessage('Choisissez d’abord EUR, GBP ou USD pour afficher les coordonnées correspondantes.');qs('#bank-transfer-currency')?.focus();return;}
-      const ref=qs('#bank-reference')?.textContent||getOrderRef();
-      const common=[
-        'Bénéficiaire : Numixtra LLC',
-        'Adresse bénéficiaire : 30 N Gould St, Sheridan, WY 82801-6317, United States',
-        'Référence de commande : '+ref
-      ];
-      const lines=currency==='EUR' ? [
-        'VIREMENT INTERNATIONAL EN EUR — SWIFT',
-        ...common,
-        'Devise à envoyer : EUR uniquement',
-        'Numéro de compte : 218890536639',
-        'Numéro de routage du virement indiqué sur le relevé : REVOUS31',
-        'SWIFT / BIC : REVOUS31',
-        'BIC intermédiaire : CHASDEFX',
-        'Banque : Revolut Technologies Inc.',
-        'Adresse de la banque : 107 Greenwich Street, Floor 20, New York, NY 10006, United States',
-        'Le relevé ne fournit pas d’IBAN SEPA. Délai international indiqué : 3 à 5 jours ouvrés. Des frais bancaires peuvent s’appliquer.'
-      ] : currency==='GBP' ? [
-        'VIREMENT EN GBP — COORDONNÉES ROYAUME-UNI',
-        ...common,
-        'Devise à envoyer : GBP uniquement',
-        'Numéro de compte : 90316399',
-        'Sort code : 23-01-63',
-        'Banque : Revolut Ltd',
-        'Adresse de la banque : 30 South Colonnade, London, E14 5HX, United Kingdom',
-        'Le compte accepte uniquement les GBP. Délai indiqué : jusqu’à 2 jours ouvrés.'
-      ] : [
-        'VIREMENT INTERNATIONAL EN USD — SWIFT',
-        ...common,
-        'Devise à envoyer : USD uniquement',
-        'Numéro de compte : 218890536639',
-        'Numéro de routage du virement indiqué sur le relevé : REVOUS31',
-        'SWIFT / BIC : REVOUS31',
-        'BIC intermédiaire : CHASGB2L',
-        'Banque : Revolut Technologies Inc.',
-        'Adresse de la banque : 107 Greenwich Street, Floor 20, New York, NY 10006, United States',
-        'Délai indiqué : 3 à 5 jours ouvrés. Des frais bancaires peuvent s’appliquer. Vérifiez auprès de la banque les instructions exactes pour un wire domestique américain.'
-      ];
-      const text=lines.join(String.fromCharCode(10));
-      try{
-        if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');
-        await navigator.clipboard.writeText(text);
-        const feedback=qs('#bank-copy-feedback');
-        if(feedback){feedback.textContent='Coordonnées '+currency+' copiées. Vérifiez le montant exact à envoyer avant de faire le virement.';feedback.classList.remove('hidden');}
-        showMessage('Coordonnées '+currency+' copiées. Le montant doit être confirmé dans la même devise avant le virement.','success');
-      }catch(e){
-        const feedback=qs('#bank-copy-feedback');
-        if(feedback){feedback.textContent='La copie automatique est indisponible. Sélectionnez les coordonnées affichées et copiez-les manuellement.';feedback.classList.remove('hidden');}
-        showMessage('Copie automatique indisponible. Les coordonnées sont affichées à l’écran.','error');
-      }
+      if(!selectedBankAccount){showMessage('Aucun compte bancaire disponible pour ce pays et cette devise.');return;}
+      const a=selectedBankAccount;
+      const lines=[`VIREMENT ${a.currency}`,`Bénéficiaire : ${a.beneficiary_name||''}`,`Adresse bénéficiaire : ${a.beneficiary_address||''}`,`Banque : ${a.bank_name||''}`,`Adresse banque : ${a.bank_address||''}`,`IBAN : ${a.iban||''}`,`Numéro de compte : ${a.account_number||''}`,`Routing number : ${a.routing_number||''}`,`Sort code : ${a.sort_code||''}`,`BIC / SWIFT : ${a.bic_swift||''}`,`BIC intermédiaire : ${a.intermediary_bic||''}`,`Instructions : ${a.instructions||''}`,`Référence de commande : ${getOrderRef()}`].filter(x=>!x.endsWith(': '));
+      try{await navigator.clipboard.writeText(lines.join('\n'));const feedback=qs('#bank-copy-feedback');if(feedback){feedback.textContent='Coordonnées '+a.currency+' copiées.';feedback.classList.remove('hidden');}showMessage('Coordonnées bancaires copiées. Vérifie la référence avant le virement.','success');}
+      catch(e){const feedback=qs('#bank-copy-feedback');if(feedback){feedback.textContent='Copie automatique indisponible. Sélectionne les coordonnées affichées.';feedback.classList.remove('hidden');}}
     });
     qs('#card-number')?.addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim().slice(0,19)});
     qs('#card-expiry')?.addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,4); if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2); e.target.value=v});
