@@ -2578,5 +2578,11 @@
       "destination": "/produit/:original_id/:slug",
       "permanent": true
     }
+  ],
+  "routes": [
+    {
+      "src": "^/web/.*$",
+      "status": 410
+    }
   ]
 }
