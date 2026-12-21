@@ -296,7 +296,8 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
   #rss-checkout-layout > div:last-child .flex.justify-between > strong {
     overflow-wrap: anywhere;
   }
-  @media (max-width: 1023.98px) {
+  /* Résumé de commande à droite dès 768px ; empilé uniquement sur mobile. */
+  @media (max-width: 767.98px) {
     #rss-checkout-layout {
       grid-template-columns: minmax(0, 1fr) !important;
       gap: 1.5rem;
