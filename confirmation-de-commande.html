@@ -176,6 +176,24 @@
 <span class="font-body-md text-body-md text-secondary"><span id="order-deposit">5 000,00 € (Non débité)</span></span>
 </div>
 
+<div id="bank-transfer-status-box" class="hidden flex-col gap-3 bg-surface-container-highest p-4 rounded-DEFAULT border border-outline-variant/30 mb-4">
+  <div class="flex items-center gap-2">
+    <span class="material-symbols-outlined text-secondary">account_balance</span>
+    <strong class="font-body-md text-on-surface">Virement bancaire — en attente</strong>
+  </div>
+  <p class="text-sm text-on-surface-variant">Votre réservation est enregistrée. Elle sera confirmée après réception et vérification du virement.</p>
+  <div class="grid gap-2 text-sm">
+    <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Bénéficiaire</span><strong id="bank-confirm-beneficiary" class="text-right text-on-surface">—</strong></div>
+    <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Banque</span><strong id="bank-confirm-name" class="text-right text-on-surface">—</strong></div>
+    <div class="flex justify-between gap-4"><span class="text-on-surface-variant">IBAN / Numéro de compte</span><strong id="bank-confirm-account" class="text-right text-on-surface break-all">—</strong></div>
+    <div class="flex justify-between gap-4"><span class="text-on-surface-variant">BIC / SWIFT</span><strong id="bank-confirm-bic" class="text-right text-on-surface">—</strong></div>
+    <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Devise du compte</span><strong id="bank-confirm-currency" class="text-right text-on-surface">—</strong></div>
+    <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Référence à indiquer</span><strong id="bank-confirm-reference" class="text-right text-on-surface">—</strong></div>
+    <div class="flex justify-between gap-4"><span class="text-on-surface-variant">Montant de la commande (EUR)</span><strong id="bank-confirm-amount" class="text-right text-on-surface">—</strong></div>
+  </div>
+  <p id="bank-confirm-address" class="text-xs text-on-surface-variant"></p>
+  <p id="bank-confirm-instructions" class="text-xs text-on-surface-variant"></p>
+</div>
 <div id="stripe-status-box" class="hidden flex-col gap-2 bg-surface-container-highest p-3 rounded-DEFAULT border border-outline-variant/30">
   <div class="flex justify-between items-center gap-4">
     <span class="font-body-md text-body-md text-secondary">Statut Stripe</span>
@@ -355,6 +373,26 @@
     detail.textContent='Actualisez ce statut dans quelques instants. Vérifiez également le dossier indésirables.';
   }
 
+  function renderBankTransfer(order){
+    const box=qs('#bank-transfer-status-box');
+    if(!box) return;
+    const payment=order?.payment||{};
+    if(payment.method!=='bank_transfer') return;
+    const details=payment.details||{};
+    const account=details.bankAccount||{};
+    box.classList.remove('hidden');
+    box.classList.add('flex');
+    set('#bank-confirm-beneficiary',account.beneficiary_name||'Non renseigné');
+    set('#bank-confirm-name',account.bank_name||'Non renseignée');
+    set('#bank-confirm-account',account.iban||account.account_number||'Non renseigné');
+    set('#bank-confirm-bic',account.bic_swift||'Non renseigné');
+    set('#bank-confirm-currency',details.currency||'Non renseignée');
+    set('#bank-confirm-reference',details.reference||order.id||'—');
+    set('#bank-confirm-amount',money(order?.amounts?.total||0));
+    set('#bank-confirm-address',[account.beneficiary_address,account.bank_address].filter(Boolean).join(' · '));
+    set('#bank-confirm-instructions',account.instructions||'Indiquez la référence de réservation dans le motif du virement.');
+  }
+
   function updateInvoiceLink(order, stripeResult){
     const link=qs('#download-invoice-link');
     if(!link) return;
@@ -438,6 +476,7 @@
     set('#order-total', money(order.amounts.total));
     set('#order-deposit', money(order.amounts.deposit)+' (Non débité)');
     renderStripe(stripeResult);
+    renderBankTransfer(order);
     updateInvoiceLink(order, stripeResult);
 
     const portalLink=qs('#client-reservations-link');
