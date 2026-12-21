@@ -232,7 +232,32 @@ function loadScriptIfNeeded(src, checkVar, callback) {
   document.head.appendChild(script);
 }
 
+function ensureGoogleAnalytics() {
+  const measurementId = "G-N880NNQ738";
+
+  // Évite d'ajouter plusieurs fois la balise sur une même page.
+  if (
+    document.querySelector('script[data-rss-google-analytics="true"]') ||
+    document.querySelector('script[src*="googletagmanager.com/gtag/js?id=' + measurementId + '"]')
+  ) return;
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () {
+    window.dataLayer.push(arguments);
+  };
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
+  script.dataset.rssGoogleAnalytics = "true";
+  document.head.appendChild(script);
+
+  window.gtag("js", new Date());
+  window.gtag("config", measurementId);
+}
+
 async function bootGlobalComponents() {
+  ensureGoogleAnalytics();
   ensureGlobalRobotsMeta();
   rssSaveLanguage(rssSavedLanguage());
 
