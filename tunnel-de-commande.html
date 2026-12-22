@@ -1451,7 +1451,23 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
       if(error)throw error;
       select.innerHTML='<option value="">Sélectionnez votre pays…</option>';
       (data||[]).forEach(c=>{const o=document.createElement('option');o.value=String(c.code||'').toUpperCase();o.textContent=(c.flag_emoji?c.flag_emoji+' ':'')+c.name;select.appendChild(o);});
-    }catch(e){console.warn('Pays de facturation indisponibles',e); select.innerHTML='<option value="">Liste des pays indisponible</option>'; }
+    }catch(e){
+      console.warn('Pays de facturation indisponibles, utilisation de la liste de secours',e);
+      const fallbackCountries=[
+        {code:'FR',name:'France',flag_emoji:'🇫🇷'},
+        {code:'DE',name:'Allemagne',flag_emoji:'🇩🇪'},
+        {code:'ES',name:'Espagne',flag_emoji:'🇪🇸'},
+        {code:'GB',name:'Royaume-Uni',flag_emoji:'🇬🇧'},
+        {code:'US',name:'États-Unis',flag_emoji:'🇺🇸'}
+      ];
+      select.innerHTML='<option value="">Sélectionnez votre pays…</option>';
+      fallbackCountries.forEach(c=>{
+        const o=document.createElement('option');
+        o.value=c.code;
+        o.textContent=c.flag_emoji+' '+c.name;
+        select.appendChild(o);
+      });
+    }
   }
   async function loadBankAccounts(){
     const country=qs('#billing-country')?.value||''; const currencySelect=qs('#bank-transfer-currency');
@@ -1465,7 +1481,24 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
       [...new Set(availableBankAccounts.map(a=>String(a.currency||'').toUpperCase()))].forEach(cur=>{const o=document.createElement('option');o.value=cur;o.textContent=cur;currencySelect.appendChild(o);});
       currencySelect.disabled=!availableBankAccounts.length;
       if(prompt){prompt.textContent=availableBankAccounts.length?'Choisissez une devise pour afficher le compte bancaire correspondant.':'Aucun compte bancaire actif n’est configuré pour ce pays. Utilisez un autre moyen de paiement.';prompt.classList.remove('hidden');}
-    }catch(e){console.error('Chargement des comptes bancaires impossible',e);if(prompt){prompt.textContent='Impossible de charger les coordonnées bancaires. Les autres moyens de paiement restent disponibles.';prompt.classList.remove('hidden');}currencySelect.disabled=true;}
+    }catch(e){
+      console.warn('Lecture Supabase des comptes bancaires impossible, utilisation des anciens RIB',e);
+      availableBankAccounts=LEGACY_BANK_ACCOUNTS.filter(a=>a.country_code===country);
+      currencySelect.innerHTML='<option value="">Choisissez une devise…</option>';
+      [...new Set(availableBankAccounts.map(a=>String(a.currency||'').toUpperCase()))].forEach(cur=>{
+        const o=document.createElement('option');
+        o.value=cur;
+        o.textContent=cur;
+        currencySelect.appendChild(o);
+      });
+      currencySelect.disabled=!availableBankAccounts.length;
+      if(prompt){
+        prompt.textContent=availableBankAccounts.length
+          ? 'Choisissez une devise pour afficher le compte bancaire correspondant.'
+          : 'Aucun compte bancaire configuré pour ce pays. Utilisez un autre moyen de paiement.';
+        prompt.classList.remove('hidden');
+      }
+    }
   }
   function displaySelectedBankAccount(){
     const currency=qs('#bank-transfer-currency')?.value||''; selectedBankAccount=availableBankAccounts.find(a=>String(a.currency||'').toUpperCase()===currency)||null;
