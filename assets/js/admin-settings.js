@@ -138,7 +138,47 @@
   }
   async function loadBankAccounts(){ const client=await bankClient(); const {data,error}=await client.from('bank_accounts').select('*').order('country_code').order('currency'); if(error)throw error; bankRows.innerHTML=''; if(!data?.length){bankRows.innerHTML='<tr><td colspan="6">Aucun compte bancaire configuré.</td></tr>';return;} data.forEach(row=>{const tr=document.createElement('tr'); [bankCountryNames[row.country_code]||row.country_code,row.currency,row.beneficiary_name||'',row.bank_name||'',row.is_active?'Actif':'Désactivé'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);}); const actions=document.createElement('td'); const edit=document.createElement('button');edit.type='button';edit.className='admin-button secondary';edit.textContent='Modifier';edit.addEventListener('click',()=>{Object.entries(bankFields).forEach(([key,selector])=>{const el=document.querySelector(selector);if(el)el.value=row[key]??'';});document.querySelector('#bank-active').checked=!!row.is_active;bankStatus.textContent='Modification du compte '+row.country_code+' / '+row.currency;bankForm.scrollIntoView({behavior:'smooth',block:'start'});}); const toggle=document.createElement('button');toggle.type='button';toggle.className='admin-button secondary';toggle.style.marginLeft='6px';toggle.textContent=row.is_active?'Désactiver':'Activer';toggle.addEventListener('click',async()=>{const {error}=await client.from('bank_accounts').update({is_active:!row.is_active,updated_at:new Date().toISOString()}).eq('id',row.id);if(error){A.toast(error.message,'error');return;}await loadBankAccounts();});actions.append(edit,toggle);tr.appendChild(actions);bankRows.appendChild(tr);}); }
   async function saveBankAccount(event){ event.preventDefault(); const client=await bankClient(); const payload={country_code:bankValue('country_code'),currency:bankValue('currency').toUpperCase(),account_label:bankValue('account_label')||null,beneficiary_name:bankValue('beneficiary_name'),beneficiary_address:bankValue('beneficiary_address')||null,bank_name:bankValue('bank_name')||null,bank_address:bankValue('bank_address')||null,iban:bankValue('iban')||null,account_number:bankValue('account_number')||null,routing_number:bankValue('routing_number')||null,sort_code:bankValue('sort_code')||null,bic_swift:bankValue('bic_swift')||null,intermediary_bic:bankValue('intermediary_bic')||null,instructions:bankValue('instructions')||null,is_active:document.querySelector('#bank-active').checked,updated_at:new Date().toISOString()}; if(!payload.country_code||!payload.currency||!payload.beneficiary_name||(!payload.iban&&!payload.account_number)){A.toast('Pays, devise, bénéficiaire et IBAN ou numéro de compte sont obligatoires.','error');return;} const id=bankValue('id'); const result=id?await client.from('bank_accounts').update(payload).eq('id',id):await client.from('bank_accounts').insert(payload); if(result.error){A.toast(result.error.message,'error');bankStatus.textContent='Erreur : '+result.error.message;return;}resetBankForm();await loadBankAccounts();bankStatus.textContent='Compte bancaire enregistré.';A.toast('Compte bancaire enregistré','success'); }
-  async function initBankAccounts(){ if(!bankForm)return; try{await loadBankCountries();await loadBankAccounts();bankStatus.textContent='Gestion des comptes bancaires prête.';}catch(error){bankStatus.textContent='Impossible de charger les comptes : '+(error.message||error);A.toast('Vérifie que la migration SQL des comptes bancaires a été exécutée.','error');} bankForm.addEventListener('submit',saveBankAccount);document.querySelector('[data-bank-reset]')?.addEventListener('click',resetBankForm);document.querySelector('[data-bank-refresh]')?.addEventListener('click',async()=>{try{await loadBankAccounts();}catch(e){A.toast(e.message,'error');}}); }
+  async function seedLegacyBankAccountsIfEmpty(){
+    const client=await bankClient();
+    const {data,error}=await client.from('bank_accounts').select('country_code,currency');
+    if(error)throw error;
+    const existing=new Set((data||[]).map(row=>String(row.country_code||'').toUpperCase()+'|'+String(row.currency||'').toUpperCase()));
+    const common={
+      beneficiary_name:'Numixtra LLC',
+      beneficiary_address:'30 N Gould St, Sheridan, WY 82801-6317, United States',
+      bank_name:'Revolut Technologies Inc.',
+      bank_address:'107 Greenwich Street, Floor 20, New York, NY 10006, United States',
+      account_number:'218890536639',
+      routing_number:'REVOUS31',
+      bic_swift:'REVOUS31',
+      is_active:true
+    };
+    const rows=[
+      {...common,country_code:'FR',currency:'EUR',intermediary_bic:'CHASDEFX',instructions:'Virement international en EUR par SWIFT. Le relevé ne fournit pas d’IBAN.'},
+      {...common,country_code:'DE',currency:'EUR',intermediary_bic:'CHASDEFX',instructions:'Virement international en EUR par SWIFT. Le relevé ne fournit pas d’IBAN.'},
+      {...common,country_code:'ES',currency:'EUR',intermediary_bic:'CHASDEFX',instructions:'Virement international en EUR par SWIFT. Le relevé ne fournit pas d’IBAN.'},
+      {...common,country_code:'US',currency:'USD',intermediary_bic:'CHASGB2L',instructions:'Virement international en USD par SWIFT.'}
+    ];
+    const missing=rows.filter(row=>!existing.has(row.country_code+'|'+row.currency));
+    if(!missing.length)return;
+    const result=await client.from('bank_accounts').insert(missing);
+    if(result.error)throw result.error;
+  }
+  async function initBankAccounts(){
+    if(!bankForm)return;
+    try{
+      await loadBankCountries();
+      await seedLegacyBankAccountsIfEmpty();
+      await loadBankAccounts();
+      bankStatus.textContent='Comptes EUR/USD chargés. France, Allemagne et Espagne : EUR ; États-Unis : USD.';
+    }catch(error){
+      bankStatus.textContent='Impossible de charger les comptes : '+(error.message||error);
+      A.toast('Vérifie la connexion Supabase et la table bank_accounts : '+(error.message||error),'error');
+    }
+    bankForm.addEventListener('submit',saveBankAccount);
+    document.querySelector('[data-bank-reset]')?.addEventListener('click',resetBankForm);
+    document.querySelector('[data-bank-refresh]')?.addEventListener('click',async()=>{try{await loadBankAccounts();}catch(e){A.toast(e.message,'error');}});
+  }
 
   document.addEventListener('DOMContentLoaded', async () => {
     if (!await A.requireAdmin()) return;
