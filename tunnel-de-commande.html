@@ -1445,80 +1445,44 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
   }
   async function loadBillingCountries(){
     const select=qs('#billing-country'); if(!select)return;
-    const fallback=[
-      {code:'FR',name:'France',flag_emoji:'🇫🇷'},
-      {code:'DE',name:'Allemagne',flag_emoji:'🇩🇪'},
-      {code:'ES',name:'Espagne',flag_emoji:'🇪🇸'},
-      {code:'US',name:'États-Unis',flag_emoji:'🇺🇸'}
-    ];
-    const allowed=new Set(fallback.map(c=>c.code));
-    // Afficher immédiatement les pays pris en charge : le tunnel ne dépend
-    // plus d'une réponse réseau pour rendre le sélecteur utilisable.
-    const renderCountries=(countries)=>{
-      select.innerHTML='<option value="">Sélectionnez votre pays…</option>';
-      countries.filter(c=>allowed.has(String(c.code||'').toUpperCase())).forEach(c=>{
-        const code=String(c.code||'').toUpperCase();
-        const local=fallback.find(x=>x.code===code);
-        const o=document.createElement('option');
-        o.value=code;
-        o.textContent=(c.flag_emoji||local?.flag_emoji||'')+' '+(c.name||local?.name||code);
-        select.appendChild(o);
-      });
-    };
-    renderCountries(fallback);
-    try{
-      const sb=await getSupabase();
-      if(!sb)return;
+    try{const sb=await getSupabase(); if(!sb)throw new Error('Supabase indisponible');
       const {data,error}=await sb.from('countries').select('code,name,flag_emoji').eq('is_active',true).order('name');
       if(error)throw error;
-      if(data?.length)renderCountries(data);
+      const countries=(data&&data.length)?data:[
+        {code:'FR',name:'France',flag_emoji:'🇫🇷'},
+        {code:'DE',name:'Allemagne',flag_emoji:'🇩🇪'},
+        {code:'ES',name:'Espagne',flag_emoji:'🇪🇸'},
+        {code:'GB',name:'Royaume-Uni',flag_emoji:'🇬🇧'},
+        {code:'US',name:'États-Unis',flag_emoji:'🇺🇸'}
+      ];
+      select.innerHTML='<option value="">Sélectionnez votre pays…</option>';
+      countries.forEach(c=>{const o=document.createElement('option');o.value=String(c.code||'').toUpperCase();o.textContent=(c.flag_emoji?c.flag_emoji+' ':'')+c.name;select.appendChild(o);});
     }catch(e){
-      console.warn('Pays de facturation : conservation de la liste locale EUR/USD.',e);
+      console.warn('Pays de facturation indisponibles, utilisation de la liste de secours',e);
+      const countries=[
+        {code:'FR',name:'France',flag_emoji:'🇫🇷'},
+        {code:'DE',name:'Allemagne',flag_emoji:'🇩🇪'},
+        {code:'ES',name:'Espagne',flag_emoji:'🇪🇸'},
+        {code:'GB',name:'Royaume-Uni',flag_emoji:'🇬🇧'},
+        {code:'US',name:'États-Unis',flag_emoji:'🇺🇸'}
+      ];
+      select.innerHTML='<option value="">Sélectionnez votre pays…</option>';
+      countries.forEach(c=>{const o=document.createElement('option');o.value=c.code;o.textContent=c.flag_emoji+' '+c.name;select.appendChild(o);});
     }
   }
   async function loadBankAccounts(){
-    const country=qs('#billing-country')?.value||'';
-    const currencySelect=qs('#bank-transfer-currency');
-    const prompt=qs('#bank-transfer-currency-prompt');
-    const details=qs('#bank-account-details');
-    const copy=qs('#copy-bank-details');
-    selectedBankAccount=null; availableBankAccounts=[];
-    if(details){details.innerHTML='';details.classList.add('hidden');}
-    if(copy)copy.disabled=true;
-    if(!country){
-      if(currencySelect){currencySelect.disabled=true;currencySelect.innerHTML='<option value="">Sélectionnez d’abord votre pays…</option>';}
-      if(prompt){prompt.textContent='Sélectionnez votre pays de facturation pour afficher les devises disponibles.';prompt.classList.remove('hidden');}
-      return;
-    }
-    const allowedCurrency=country==='US'?'USD':(['FR','DE','ES'].includes(country)?'EUR':'');
-    const legacy=LEGACY_BANK_ACCOUNTS.filter(a=>a.country_code===country&&a.currency===allowedCurrency);
-    let configured=[];
-    try{
-      const sb=await getSupabase();
-      if(sb){
-        const {data,error}=await sb.from('bank_accounts')
-          .select('id,country_code,currency,beneficiary_name,beneficiary_address,bank_name,bank_address,iban,account_number,routing_number,sort_code,bic_swift,intermediary_bic,instructions')
-          .eq('country_code',country).eq('is_active',true).order('currency');
-        if(error)throw error;
-        configured=(data||[]).filter(a=>String(a.currency||'').toUpperCase()===allowedCurrency);
-      }
-    }catch(e){
-      console.warn('Comptes Supabase indisponibles : utilisation des coordonnées EUR/USD intégrées.',e);
-    }
-    availableBankAccounts=configured.length?configured:legacy;
-    if(currencySelect){
+    const country=qs('#billing-country')?.value||''; const currencySelect=qs('#bank-transfer-currency');
+    const prompt=qs('#bank-transfer-currency-prompt'); const details=qs('#bank-account-details'); const copy=qs('#copy-bank-details');
+    selectedBankAccount=null; availableBankAccounts=[]; if(details){details.innerHTML='';details.classList.add('hidden');} if(copy)copy.disabled=true;
+    if(!country){if(currencySelect){currencySelect.disabled=true;currencySelect.innerHTML='<option value="">Sélectionnez d’abord votre pays…</option>';}if(prompt){prompt.textContent='Sélectionnez votre pays de facturation pour afficher les devises disponibles.';prompt.classList.remove('hidden');}return;}
+    try{const sb=await getSupabase(); if(!sb)throw new Error('Supabase indisponible');
+      const {data,error}=await sb.from('bank_accounts').select('id,country_code,currency,beneficiary_name,beneficiary_address,bank_name,bank_address,iban,account_number,routing_number,sort_code,bic_swift,intermediary_bic,instructions').eq('country_code',country).eq('is_active',true).order('currency');
+      if(error)throw error; const allowedCurrencies=['EUR','USD']; const configured=(data||[]).filter(a=>allowedCurrencies.includes(String(a.currency||'').toUpperCase())); availableBankAccounts=configured.length?configured:LEGACY_BANK_ACCOUNTS.filter(a=>a.country_code===country&&allowedCurrencies.includes(String(a.currency||'').toUpperCase()));
       currencySelect.innerHTML='<option value="">Choisissez une devise…</option>';
-      [...new Set(availableBankAccounts.map(a=>String(a.currency||'').toUpperCase()))].forEach(cur=>{
-        const o=document.createElement('option');o.value=cur;o.textContent=cur;currencySelect.appendChild(o);
-      });
+      [...new Set(availableBankAccounts.map(a=>String(a.currency||'').toUpperCase()))].forEach(cur=>{const o=document.createElement('option');o.value=cur;o.textContent=cur;currencySelect.appendChild(o);});
       currencySelect.disabled=!availableBankAccounts.length;
-    }
-    if(prompt){
-      prompt.textContent=availableBankAccounts.length
-        ?'Choisissez une devise pour afficher le compte bancaire correspondant.'
-        :'Aucun compte bancaire actif n’est configuré pour ce pays. Utilisez un autre moyen de paiement.';
-      prompt.classList.remove('hidden');
-    }
+      if(prompt){prompt.textContent=availableBankAccounts.length?'Choisissez une devise pour afficher le compte bancaire correspondant.':'Aucun compte bancaire actif n’est configuré pour ce pays. Utilisez un autre moyen de paiement.';prompt.classList.remove('hidden');}
+    }catch(e){console.error('Chargement des comptes bancaires impossible',e);if(prompt){prompt.textContent='Impossible de charger les coordonnées bancaires. Les autres moyens de paiement restent disponibles.';prompt.classList.remove('hidden');}currencySelect.disabled=true;}
   }
   function displaySelectedBankAccount(){
     const currency=qs('#bank-transfer-currency')?.value||''; selectedBankAccount=availableBankAccounts.find(a=>String(a.currency||'').toUpperCase()===currency)||null;
@@ -1576,18 +1540,25 @@ input:focus{box-shadow:0 0 0 1px #FC036D,0 0 22px rgba(252,3,109,.18)!important;
     saveReservation:saveReservation,
     clearOrderReference:clearOrderReference
   };
-  async function initCheckout(){
+  async function initCheckoutPage(){
+    // Charger les pays immédiatement : leur affichage ne doit pas attendre
+    // le chargement de l’annonce, l’authentification ou une requête réseau.
+    await loadBillingCountries();
+    qs('#billing-country')?.addEventListener('change',loadBankAccounts);
+
     restoreLoginSnapshot();
     await loadListingFromUrl();
     // La lecture de l’annonce ne doit pas écraser le devis mémorisé avant connexion.
     restoreLoginSnapshot();
     // Autoriser le paiement invité : le compte client est créé/rattaché après paiement par le webhook Stripe.
     await requireLogin();
-    await loadBillingCountries();
     bind();
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initCheckout,{once:true});
-  else initCheckout();
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',initCheckoutPage,{once:true});
+  }else{
+    initCheckoutPage();
+  }
 })();
 </script>
 <script src="/components.js"></script>
